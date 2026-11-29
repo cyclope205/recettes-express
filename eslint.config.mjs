@@ -12,7 +12,8 @@ export default [
                           clearTimeout: "readonly", Node: "readonly", Element: "readonly",
                           MutationObserver: "readonly", ResizeObserver: "readonly",
                           CustomEvent: "readonly", navigator: "readonly", Date: "readonly",
-                          Intl: "readonly", Math: "readonly", JSON: "readonly", Promise: "readonly"
+                          Intl: "readonly", Math: "readonly", JSON: "readonly", Promise: "readonly",
+                                Event: "readonly", Blob: "readonly", MediaRecorder: "readonly", Image: "readonly"
                 }
         },
         rules: {
