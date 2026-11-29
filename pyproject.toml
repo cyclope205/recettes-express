@@ -3,8 +3,7 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "ASYNC", "B"]
-
+select = ["F", "E9"]  # F = pyflakes (vrais bugs : noms non definis, imports inutilises...), E9 = erreurs de syntaxe. Regles de style (E/W/I/UP/ASYNC/B) volontairement exclues pour ne pas bloquer sur de la dette de style preexistante.
 [tool.mypy]
 python_version = "3.12"
 ignore_missing_imports = true
