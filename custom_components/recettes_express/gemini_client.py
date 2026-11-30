@@ -1,4 +1,5 @@
 """Client REST minimal pour l'API Gemini (vision + texte)."""
+
 from __future__ import annotations
 
 import aiohttp
@@ -126,6 +127,8 @@ Reponds UNIQUEMENT avec un JSON valide (pas de texte autour, pas de markdown), a
 }}
 ]
 }}"""
+
+
 class GeminiError(Exception):
     """Erreur lors d'un appel a l'API Gemini."""
 
@@ -195,7 +198,9 @@ def _normalize_detected_items(raw: Any) -> list[dict[str, Any]]:
         if unit not in UNITS:
             unit = "piece"
         expiration_date = entry.get("expiration_date")
-        expiration_date = (expiration_date.strip() or None) if isinstance(expiration_date, str) else None
+        expiration_date = (
+            (expiration_date.strip() or None) if isinstance(expiration_date, str) else None
+        )
         if expiration_date:
             try:
                 date.fromisoformat(expiration_date)
@@ -237,11 +242,40 @@ def _normalize_text_for_matching(value: str) -> str:
 # parmesan ou de vinaigre non demande). Deuxieme barriere cote code : la
 # consigne du prompt seule ne suffit pas toujours a l'empecher.
 _HALLUCINATION_WATCHLIST = [
-    "fromage", "parmesan", "parmigiano", "mozzarella", "gruyere", "emmental",
-    "comte", "chevre", "feta", "cheddar", "creme", "beurre", "ail", "oignon",
-    "echalote", "bouillon", "citron", "vinaigre", "moutarde", "mayonnaise",
-    "miel", "chocolat", "amande", "noix", "olive", "persil", "basilic",
-    "coriandre", "thym", "romarin", "laurier", "ciboulette", "soja", "vin",
+    "fromage",
+    "parmesan",
+    "parmigiano",
+    "mozzarella",
+    "gruyere",
+    "emmental",
+    "comte",
+    "chevre",
+    "feta",
+    "cheddar",
+    "creme",
+    "beurre",
+    "ail",
+    "oignon",
+    "echalote",
+    "bouillon",
+    "citron",
+    "vinaigre",
+    "moutarde",
+    "mayonnaise",
+    "miel",
+    "chocolat",
+    "amande",
+    "noix",
+    "olive",
+    "persil",
+    "basilic",
+    "coriandre",
+    "thym",
+    "romarin",
+    "laurier",
+    "ciboulette",
+    "soja",
+    "vin",
 ]
 
 
@@ -302,7 +336,8 @@ def _normalize_recipes(
                     or unit not in UNITS
                     or not isinstance(quantity, (int, float))
                     or isinstance(quantity, bool)
-                    or not math.isfinite(quantity) or quantity <= 0
+                    or not math.isfinite(quantity)
+                    or quantity <= 0
                 ):
                     continue
                 if valid_item_ids is not None and item_id not in valid_item_ids:
@@ -391,10 +426,13 @@ class GeminiClient:
                         body = await resp.text()
                         _LOGGER.warning(
                             "Erreur serveur Gemini (%s), tentative %s/%s: %s",
-                            resp.status, attempt, max_attempts, body,
+                            resp.status,
+                            attempt,
+                            max_attempts,
+                            body,
                         )
                         if attempt < max_attempts:
-                            await asyncio.sleep(2 ** attempt)
+                            await asyncio.sleep(2**attempt)
                             continue
                         raise GeminiError(f"Erreur API Gemini (HTTP {resp.status})")
                     if resp.status != 200:
@@ -408,7 +446,7 @@ class GeminiClient:
                     "Erreur reseau Gemini, tentative %s/%s: %s", attempt, max_attempts, err
                 )
                 if attempt < max_attempts:
-                    await asyncio.sleep(2 ** attempt)
+                    await asyncio.sleep(2**attempt)
                     continue
                 raise GeminiError(f"Erreur reseau Gemini: {err}") from err
 
@@ -417,7 +455,9 @@ class GeminiClient:
         except (KeyError, IndexError) as err:
             raise GeminiError(f"Reponse Gemini inattendue: {data}") from err
 
-    async def recognize_food(self, image_bytes: bytes, mime_type: str = "image/jpeg") -> list[dict[str, Any]]:
+    async def recognize_food(
+        self, image_bytes: bytes, mime_type: str = "image/jpeg"
+    ) -> list[dict[str, Any]]:
         """Envoie une photo a Gemini et retourne une liste d'aliments detectes."""
         b64_image = base64.b64encode(image_bytes).decode("ascii")
         prompt = RECOGNITION_PROMPT_TEMPLATE.format(today=date.today().isoformat())
@@ -458,11 +498,14 @@ class GeminiClient:
         max_prep_minutes: int | None = None,
     ) -> list[dict[str, Any]]:
         """Demande a Gemini de proposer des recettes a partir du stock fourni."""
-        stock_list = "\n".join(
-            f"- [{i['id']}] {i['name']}: {i['quantity']} {i['unit']}"
-            + (f" (DLC: {i['expiration_date']})" if i.get("expiration_date") else "")
-            for i in stock_items
-        ) or "(stock vide)"
+        stock_list = (
+            "\n".join(
+                f"- [{i['id']}] {i['name']}: {i['quantity']} {i['unit']}"
+                + (f" (DLC: {i['expiration_date']})" if i.get("expiration_date") else "")
+                for i in stock_items
+            )
+            or "(stock vide)"
+        )
 
         extra_lines = []
         if servings:
@@ -484,9 +527,7 @@ class GeminiClient:
         )
         text = await self._generate(GEMINI_TEXT_MODEL, [{"text": prompt}], thinking_level="low")
         result = _extract_json(text)
-        valid_ids = {
-            str(i["id"]) for i in stock_items if isinstance(i, dict) and "id" in i
-        }
+        valid_ids = {str(i["id"]) for i in stock_items if isinstance(i, dict) and "id" in i}
         stock_names = [
             i["name"] for i in stock_items if isinstance(i, dict) and isinstance(i.get("name"), str)
         ]

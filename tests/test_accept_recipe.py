@@ -8,6 +8,7 @@ rest of this repo's tests: hass is a lightweight MagicMock and the
 service handlers registered by _async_register_services are captured
 directly instead of being invoked through hass.services.async_call.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -40,9 +41,7 @@ def _register_and_capture(manager, suggestions):
     suggestions_store = MagicMock()
     suggestions_store.get.return_value = suggestions
     suggestions_store.async_set = AsyncMock(side_effect=lambda recipes: None)
-    hass.data = {
-        DOMAIN: {"entry1": {"stock": manager, DATA_LAST_SUGGESTIONS: suggestions_store}}
-    }
+    hass.data = {DOMAIN: {"entry1": {"stock": manager, DATA_LAST_SUGGESTIONS: suggestions_store}}}
     hass.services.has_service.return_value = False
     registered = {}
 

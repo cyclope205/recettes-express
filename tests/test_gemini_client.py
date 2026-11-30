@@ -5,6 +5,7 @@ for in the prompt. These tests exercise the defensive parsing/normalization
 layer that never trusts the raw JSON and drops or coerces anything that
 doesn't fit, instead of raising or propagating bad data.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -93,9 +94,9 @@ def test_coerce_number_none_returns_default():
 
 
 def test_normalize_detected_items_valid_entry():
-    items = _normalize_detected_items([
-        {"name": "Tomate", "quantity": 3, "unit": "piece", "expiration_date": "2026-01-01"}
-    ])
+    items = _normalize_detected_items(
+        [{"name": "Tomate", "quantity": 3, "unit": "piece", "expiration_date": "2026-01-01"}]
+    )
     assert items == [
         {
             "name": "Tomate",
@@ -134,17 +135,23 @@ def test_normalize_detected_items_missing_quantity_defaults_to_one():
 
 
 def test_normalize_detected_items_blank_expiration_date_becomes_none():
-    items = _normalize_detected_items([{"name": "Tomate", "unit": "piece", "expiration_date": "  "}])
+    items = _normalize_detected_items(
+        [{"name": "Tomate", "unit": "piece", "expiration_date": "  "}]
+    )
     assert items[0]["expiration_date"] is None
 
 
 def test_normalize_detected_items_non_string_expiration_date_becomes_none():
-    items = _normalize_detected_items([{"name": "Tomate", "unit": "piece", "expiration_date": 20260101}])
+    items = _normalize_detected_items(
+        [{"name": "Tomate", "unit": "piece", "expiration_date": 20260101}]
+    )
     assert items[0]["expiration_date"] is None
 
 
 def test_normalize_detected_items_null_expiration_date_stays_none():
-    items = _normalize_detected_items([{"name": "Tomate", "unit": "piece", "expiration_date": None}])
+    items = _normalize_detected_items(
+        [{"name": "Tomate", "unit": "piece", "expiration_date": None}]
+    )
     assert items[0]["expiration_date"] is None
 
 
@@ -153,10 +160,16 @@ def test_normalize_detected_items_null_expiration_date_stays_none():
 
 def test_normalize_recipes_preserves_used_quantities():
     recipes = _normalize_recipes(
-        [{"title": "Omelette", "used_items": [
-            {"item_id": "eggs", "quantity": 2, "unit": "piece"},
-            {"item_id": "milk", "quantity": 0.1, "unit": "l"},
-        ], "steps": ["Cuire"]}],
+        [
+            {
+                "title": "Omelette",
+                "used_items": [
+                    {"item_id": "eggs", "quantity": 2, "unit": "piece"},
+                    {"item_id": "milk", "quantity": 0.1, "unit": "l"},
+                ],
+                "steps": ["Cuire"],
+            }
+        ],
         valid_item_ids={"eggs", "milk"},
     )
     assert recipes[0]["used_items"] == [
@@ -167,10 +180,16 @@ def test_normalize_recipes_preserves_used_quantities():
 
 def test_normalize_recipes_rejects_invalid_used_quantities():
     recipes = _normalize_recipes(
-        [{"title": "Omelette", "used_items": [
-            {"item_id": "eggs", "quantity": 0, "unit": "piece"},
-            {"item_id": "milk", "quantity": 1, "unit": "invalid"},
-        ], "steps": ["Cuire"]}],
+        [
+            {
+                "title": "Omelette",
+                "used_items": [
+                    {"item_id": "eggs", "quantity": 0, "unit": "piece"},
+                    {"item_id": "milk", "quantity": 1, "unit": "invalid"},
+                ],
+                "steps": ["Cuire"],
+            }
+        ],
         valid_item_ids={"eggs", "milk"},
     )
     assert recipes[0]["used_items"] == []
@@ -178,7 +197,14 @@ def test_normalize_recipes_rejects_invalid_used_quantities():
 
 def test_normalize_recipes_valid_entry():
     recipes = _normalize_recipes(
-        [{"title": "Soupe", "used_item_ids": ["a", "b"], "prep_minutes": 20, "steps": ["Couper", "Cuire"]}],
+        [
+            {
+                "title": "Soupe",
+                "used_item_ids": ["a", "b"],
+                "prep_minutes": 20,
+                "steps": ["Couper", "Cuire"],
+            }
+        ],
         valid_item_ids={"a", "b"},
     )
     assert len(recipes) == 1
@@ -230,7 +256,9 @@ def test_normalize_recipes_used_item_ids_non_list_becomes_empty():
 
 
 def test_normalize_recipes_used_item_ids_bool_entries_excluded():
-    recipes = _normalize_recipes([{"title": "Soupe", "used_item_ids": [True, "a"], "steps": ["Cuire"]}])
+    recipes = _normalize_recipes(
+        [{"title": "Soupe", "used_item_ids": [True, "a"], "steps": ["Cuire"]}]
+    )
     assert recipes[0]["used_item_ids"] == ["a"]
 
 
@@ -253,9 +281,9 @@ def test_normalize_recipes_skips_non_dict_entries():
 
 
 def test_normalize_detected_items_valid_category_kept():
-    items = _normalize_detected_items([
-        {"name": "Tomate", "unit": "piece", "category": "fruits_legumes"}
-    ])
+    items = _normalize_detected_items(
+        [{"name": "Tomate", "unit": "piece", "category": "fruits_legumes"}]
+    )
     assert items[0]["category"] == "fruits_legumes"
 
 
@@ -265,9 +293,9 @@ def test_normalize_detected_items_missing_category_is_guessed():
 
 
 def test_normalize_detected_items_invalid_category_is_guessed():
-    items = _normalize_detected_items([
-        {"name": "Tomate", "unit": "piece", "category": "pas-une-categorie"}
-    ])
+    items = _normalize_detected_items(
+        [{"name": "Tomate", "unit": "piece", "category": "pas-une-categorie"}]
+    )
     assert items[0]["category"] == "fruits_legumes"
 
 
@@ -287,9 +315,7 @@ def test_find_hallucinated_ingredients_detects_word_absent_from_stock():
 
 
 def test_find_hallucinated_ingredients_allows_word_present_in_stock():
-    found = _find_hallucinated_ingredients(
-        ["Ajouter le fromage rape."], ["Fromage rape", "Pates"]
-    )
+    found = _find_hallucinated_ingredients(["Ajouter le fromage rape."], ["Fromage rape", "Pates"])
     assert found == []
 
 
@@ -302,16 +328,12 @@ def test_find_hallucinated_ingredients_respects_word_boundaries():
 
 
 def test_find_hallucinated_ingredients_no_match_returns_empty():
-    found = _find_hallucinated_ingredients(
-        ["Couper les legumes et servir."], ["Tomate", "Salade"]
-    )
+    found = _find_hallucinated_ingredients(["Couper les legumes et servir."], ["Tomate", "Salade"])
     assert found == []
 
 
 def test_find_hallucinated_ingredients_ignores_accents_and_case():
-    found = _find_hallucinated_ingredients(
-        ["Ajouter de la CREME fraiche."], ["Tomate"]
-    )
+    found = _find_hallucinated_ingredients(["Ajouter de la CREME fraiche."], ["Tomate"])
     assert "creme" in found
 
 

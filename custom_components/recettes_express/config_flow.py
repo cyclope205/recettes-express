@@ -1,4 +1,5 @@
 """Config flow pour Recettes Express."""
+
 from __future__ import annotations
 
 import logging
@@ -36,9 +37,7 @@ async def _async_validate_api_key(hass: HomeAssistant, api_key: str) -> tuple[bo
             return True, None
 
         body = await resp.text()
-        _LOGGER.error(
-            "Validation de la cle Gemini echouee (HTTP %s): %s", resp.status, body
-        )
+        _LOGGER.error("Validation de la cle Gemini echouee (HTTP %s): %s", resp.status, body)
         if resp.status in (400, 401, 403):
             return False, "invalid_auth"
         if resp.status == 429:
@@ -51,9 +50,7 @@ class RecettesExpressConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -73,6 +70,4 @@ class RecettesExpressConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 else:
                     return self.async_create_entry(title=DEFAULT_NAME, data=user_input)
 
-        return self.async_show_form(
-            step_id="user", data_schema=STEP_USER_SCHEMA, errors=errors
-        )
+        return self.async_show_form(step_id="user", data_schema=STEP_USER_SCHEMA, errors=errors)

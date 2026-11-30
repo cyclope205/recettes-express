@@ -1,4 +1,5 @@
 """Gestion du stock d'aliments pour Recettes Express."""
+
 from __future__ import annotations
 
 import logging
@@ -65,7 +66,8 @@ class StockManager:
             if (
                 not isinstance(quantity, (int, float))
                 or isinstance(quantity, bool)
-                or not math.isfinite(quantity) or quantity <= 0
+                or not math.isfinite(quantity)
+                or quantity <= 0
             ):
                 # Avant : on remplacait silencieusement par 1, ce qui peut
                 # inventer du stock et masquer une corruption des donnees.
@@ -90,7 +92,9 @@ class StockManager:
                 "unit": unit,
                 "expiration_date": expiration_date,
                 "added_at": item.get("added_at"),
-                "expiration_source": item.get("expiration_source") if item.get("expiration_source") in ("printed", "estimated") else None,
+                "expiration_source": item.get("expiration_source")
+                if item.get("expiration_source") in ("printed", "estimated")
+                else None,
                 "category": category,
             }
 
@@ -115,9 +119,7 @@ class StockManager:
         wanted = set(item_ids)
         return [item for item in self.get_items() if item["id"] in wanted]
 
-    def get_expiring_soon(
-        self, days: int = DEFAULT_EXPIRING_SOON_DAYS
-    ) -> list[dict[str, Any]]:
+    def get_expiring_soon(self, days: int = DEFAULT_EXPIRING_SOON_DAYS) -> list[dict[str, Any]]:
         """Retourne les aliments dont la DLC arrive dans les `days` prochains jours."""
         limit = date.today() + timedelta(days=days)
         result = []
@@ -151,7 +153,12 @@ class StockManager:
         La categorie est optionnelle : si absente ou invalide, elle est
         devinee automatiquement a partir du nom (voir categorize.py).
         """
-        if not isinstance(quantity, (int, float)) or isinstance(quantity, bool) or not math.isfinite(quantity) or quantity <= 0:
+        if (
+            not isinstance(quantity, (int, float))
+            or isinstance(quantity, bool)
+            or not math.isfinite(quantity)
+            or quantity <= 0
+        ):
             raise ValueError("La quantite doit etre un nombre strictement positif")
         item_id = uuid.uuid4().hex[:8]
         if not category or not is_valid_category(category):
@@ -171,14 +178,14 @@ class StockManager:
         return item_id
 
     async def async_update_item(
-            self,
-            item_id: str,
-            name: str | None = None,
-            quantity: float | None = None,
-            unit: str | None = None,
-            expiration_date: str | None = None,
-            category: str | None = None,
-        ) -> bool:
+        self,
+        item_id: str,
+        name: str | None = None,
+        quantity: float | None = None,
+        unit: str | None = None,
+        expiration_date: str | None = None,
+        category: str | None = None,
+    ) -> bool:
         """Met a jour un aliment existant. Retourne False si introuvable."""
         if item_id not in self._items:
             return False
@@ -189,7 +196,8 @@ class StockManager:
             if (
                 not isinstance(quantity, (int, float))
                 or isinstance(quantity, bool)
-                or not math.isfinite(quantity) or quantity <= 0
+                or not math.isfinite(quantity)
+                or quantity <= 0
             ):
                 raise ValueError("La quantite doit etre un nombre strictement positif")
             item["quantity"] = quantity
@@ -224,7 +232,8 @@ class StockManager:
                 or item_id in seen_ids
                 or not isinstance(quantity, (int, float))
                 or isinstance(quantity, bool)
-                or not math.isfinite(quantity) or quantity <= 0
+                or not math.isfinite(quantity)
+                or quantity <= 0
                 or not isinstance(unit, str)
                 or not unit
             ):
@@ -263,7 +272,6 @@ class StockManager:
         del self._items[item_id]
         await self._async_save()
         return True
-
 
 
 class SuggestionsStore:

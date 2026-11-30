@@ -1,4 +1,5 @@
 """Integration Recettes Express."""
+
 from __future__ import annotations
 
 import asyncio
@@ -89,14 +90,11 @@ def _valid_iso_date(value):
     try:
         parsed = date.fromisoformat(value)
     except ValueError as err:
-        raise vol.Invalid(
-            f"Date invalide (format attendu AAAA-MM-JJ): {value}"
-        ) from err
+        raise vol.Invalid(f"Date invalide (format attendu AAAA-MM-JJ): {value}") from err
     if parsed.isoformat() != value:
-        raise vol.Invalid(
-            f"Date invalide (format attendu AAAA-MM-JJ): {value}"
-        )
+        raise vol.Invalid(f"Date invalide (format attendu AAAA-MM-JJ): {value}")
     return value
+
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
@@ -114,7 +112,9 @@ CARD_VERSION = json.loads(_MANIFEST_PATH.read_text())["version"]
 ADD_ITEM_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_NAME): cv.string,
-        vol.Required(ATTR_QUANTITY): vol.All(vol.Coerce(float), vol.Range(min=0, min_included=False)),
+        vol.Required(ATTR_QUANTITY): vol.All(
+            vol.Coerce(float), vol.Range(min=0, min_included=False)
+        ),
         vol.Required(ATTR_UNIT): vol.In(UNITS),
         vol.Required(ATTR_EXPIRATION_DATE): _valid_iso_date,
         vol.Optional(ATTR_CATEGORY): vol.In(CATEGORIES),
@@ -128,7 +128,9 @@ UPDATE_ITEM_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_ITEM_ID): cv.string,
         vol.Optional(ATTR_NAME): cv.string,
-        vol.Optional(ATTR_QUANTITY): vol.All(vol.Coerce(float), vol.Range(min=0, min_included=False)),
+        vol.Optional(ATTR_QUANTITY): vol.All(
+            vol.Coerce(float), vol.Range(min=0, min_included=False)
+        ),
         vol.Optional(ATTR_UNIT): vol.In(UNITS),
         vol.Optional(ATTR_EXPIRATION_DATE): _valid_iso_date,
         vol.Optional(ATTR_CATEGORY): vol.In(CATEGORIES),
@@ -291,7 +293,8 @@ async def _async_sync_lovelace_resource(hass: HomeAssistant, _now=None) -> None:
             (
                 item
                 for item in resources.async_items()
-                if str(item.get("url", "")).split("?", 1)[0] == CARD_URL_PATH + "/" + CARD_JS_FILENAME
+                if str(item.get("url", "")).split("?", 1)[0]
+                == CARD_URL_PATH + "/" + CARD_JS_FILENAME
             ),
             None,
         )
@@ -316,9 +319,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
         remaining_entries = [
-            key
-            for key in hass.data[DOMAIN]
-            if isinstance(key, str) and not key.startswith("_")
+            key for key in hass.data[DOMAIN] if isinstance(key, str) and not key.startswith("_")
         ]
         if not remaining_entries:
             # Une seule entree de configuration est possible (unique_id fixe

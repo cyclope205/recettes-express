@@ -1,4 +1,5 @@
 """Tests for the automatic food categorization (categorize.py)."""
+
 from __future__ import annotations
 
 from custom_components.recettes_express.categorize import guess_category, is_valid_category

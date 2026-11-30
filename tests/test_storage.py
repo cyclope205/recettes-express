@@ -5,6 +5,7 @@ installs plain homeassistant + pytest, so hass and the Store's async I/O
 are replaced with lightweight unittest.mock stand-ins, and async methods
 are driven through a plain asyncio.run() wrapper rather than pytest-asyncio.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -99,8 +100,12 @@ def test_get_expiring_soon_includes_items_within_window():
 def test_get_expiring_soon_ignores_items_without_expiration_date():
     manager = _make_manager()
     manager._items["x"] = {
-        "id": "x", "name": "Sans DLC", "quantity": 1, "unit": "piece",
-        "expiration_date": None, "added_at": None,
+        "id": "x",
+        "name": "Sans DLC",
+        "quantity": 1,
+        "unit": "piece",
+        "expiration_date": None,
+        "added_at": None,
     }
     result = manager.get_expiring_soon(days=3)
     assert result == []
@@ -127,13 +132,12 @@ def test_async_update_item_unknown_id_returns_false():
 
 # --- async_remove_item -----------------------------------------------------
 
+
 def test_async_consume_items_keeps_remainder():
     manager = _make_manager()
     item_id = run(manager.async_add_item("Oeufs", 6, "piece", "2026-01-01"))
     consumed = run(
-        manager.async_consume_items(
-            [{"item_id": item_id, "quantity": 2, "unit": "piece"}]
-        )
+        manager.async_consume_items([{"item_id": item_id, "quantity": 2, "unit": "piece"}])
     )
     assert consumed == 1
     items = manager.get_items_by_ids([item_id])
@@ -144,9 +148,7 @@ def test_async_consume_items_removes_item_when_fully_consumed():
     manager = _make_manager()
     item_id = run(manager.async_add_item("Oeufs", 2, "piece", "2026-01-01"))
     consumed = run(
-        manager.async_consume_items(
-            [{"item_id": item_id, "quantity": 2, "unit": "piece"}]
-        )
+        manager.async_consume_items([{"item_id": item_id, "quantity": 2, "unit": "piece"}])
     )
     assert consumed == 1
     assert manager.get_items_by_ids([item_id]) == []
@@ -169,7 +171,6 @@ def test_async_consume_items_is_atomic_when_one_ingredient_is_invalid():
     assert manager.get_items_by_ids([milk_id])[0]["quantity"] == 1
 
 
-
 def test_async_remove_item_removes_and_returns_true():
     manager = _make_manager()
     item_id = run(manager.async_add_item("Tomate", 3, "piece", "2026-01-01"))
@@ -189,15 +190,20 @@ def test_async_remove_item_unknown_id_returns_false():
 
 def test_async_load_valid_data_populates_items():
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {
-            "abc": {
-                "id": "abc", "name": "Tomate", "quantity": 2,
-                "unit": "piece", "expiration_date": "2026-01-01",
-                "added_at": "2026-01-01T00:00:00",
+    manager._store.async_load = AsyncMock(
+        return_value={
+            "items": {
+                "abc": {
+                    "id": "abc",
+                    "name": "Tomate",
+                    "quantity": 2,
+                    "unit": "piece",
+                    "expiration_date": "2026-01-01",
+                    "added_at": "2026-01-01T00:00:00",
+                }
             }
         }
-    })
+    )
     run(manager.async_load())
     items = manager.get_items()
     assert len(items) == 1
@@ -220,12 +226,14 @@ def test_async_load_wrong_shape_results_in_empty_stock():
 
 def test_async_load_drops_entries_missing_name():
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {
-            "ok": {"id": "ok", "name": "Tomate", "quantity": 1, "unit": "piece"},
-            "bad": {"id": "bad", "quantity": 1, "unit": "piece"},
+    manager._store.async_load = AsyncMock(
+        return_value={
+            "items": {
+                "ok": {"id": "ok", "name": "Tomate", "quantity": 1, "unit": "piece"},
+                "bad": {"id": "bad", "quantity": 1, "unit": "piece"},
+            }
         }
-    })
+    )
     run(manager.async_load())
     items = manager.get_items()
     assert len(items) == 1
@@ -234,18 +242,16 @@ def test_async_load_drops_entries_missing_name():
 
 def test_async_load_drops_entries_missing_unit():
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {"bad": {"id": "bad", "name": "Tomate", "quantity": 1}}
-    })
+    manager._store.async_load = AsyncMock(
+        return_value={"items": {"bad": {"id": "bad", "name": "Tomate", "quantity": 1}}}
+    )
     run(manager.async_load())
     assert manager.get_items() == []
 
 
 def test_async_load_drops_non_dict_entries():
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {"bad": "not-a-dict"}
-    })
+    manager._store.async_load = AsyncMock(return_value={"items": {"bad": "not-a-dict"}})
     run(manager.async_load())
     assert manager.get_items() == []
 
@@ -255,15 +261,19 @@ def test_async_load_invalid_quantity_is_dropped():
     # entree ignoree) plutot que silencieusement remplacee par 1, pour
     # eviter d'inventer du stock fictif a partir de donnees corrompues.
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {
-            "ok": {"id": "ok", "name": "Tomate", "quantity": 1, "unit": "piece"},
-            "abc": {
-                "id": "abc", "name": "Patate", "quantity": "beaucoup",
-                "unit": "piece",
-            },
+    manager._store.async_load = AsyncMock(
+        return_value={
+            "items": {
+                "ok": {"id": "ok", "name": "Tomate", "quantity": 1, "unit": "piece"},
+                "abc": {
+                    "id": "abc",
+                    "name": "Patate",
+                    "quantity": "beaucoup",
+                    "unit": "piece",
+                },
+            }
         }
-    })
+    )
     run(manager.async_load())
     items = manager.get_items()
     assert len(items) == 1
@@ -272,14 +282,19 @@ def test_async_load_invalid_quantity_is_dropped():
 
 def test_async_load_invalid_expiration_date_becomes_none():
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {
-            "abc": {
-                "id": "abc", "name": "Tomate", "quantity": 1,
-                "unit": "piece", "expiration_date": 12345,
+    manager._store.async_load = AsyncMock(
+        return_value={
+            "items": {
+                "abc": {
+                    "id": "abc",
+                    "name": "Tomate",
+                    "quantity": 1,
+                    "unit": "piece",
+                    "expiration_date": 12345,
+                }
             }
         }
-    })
+    )
     run(manager.async_load())
     items = manager.get_items()
     assert items[0]["expiration_date"] is None
@@ -371,9 +386,11 @@ def test_async_load_missing_category_is_guessed_from_name():
     # Retrocompatibilite : les aliments enregistres avant l'ajout de la
     # categorisation n'ont pas de champ "category" dans le stockage.
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {"abc": {"id": "abc", "name": "Tomate", "quantity": 1, "unit": "piece"}}
-    })
+    manager._store.async_load = AsyncMock(
+        return_value={
+            "items": {"abc": {"id": "abc", "name": "Tomate", "quantity": 1, "unit": "piece"}}
+        }
+    )
     run(manager.async_load())
     items = manager.get_items()
     assert items[0]["category"] == "fruits_legumes"
@@ -381,14 +398,19 @@ def test_async_load_missing_category_is_guessed_from_name():
 
 def test_async_load_invalid_stored_category_is_reguessed():
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {
-            "abc": {
-                "id": "abc", "name": "Tomate", "quantity": 1, "unit": "piece",
-                "category": "pas-une-categorie",
+    manager._store.async_load = AsyncMock(
+        return_value={
+            "items": {
+                "abc": {
+                    "id": "abc",
+                    "name": "Tomate",
+                    "quantity": 1,
+                    "unit": "piece",
+                    "category": "pas-une-categorie",
+                }
             }
         }
-    })
+    )
     run(manager.async_load())
     items = manager.get_items()
     assert items[0]["category"] == "fruits_legumes"
@@ -396,14 +418,19 @@ def test_async_load_invalid_stored_category_is_reguessed():
 
 def test_async_load_valid_stored_category_is_kept():
     manager = _make_manager()
-    manager._store.async_load = AsyncMock(return_value={
-        "items": {
-            "abc": {
-                "id": "abc", "name": "Truc bizarre", "quantity": 1, "unit": "piece",
-                "category": "epicerie",
+    manager._store.async_load = AsyncMock(
+        return_value={
+            "items": {
+                "abc": {
+                    "id": "abc",
+                    "name": "Truc bizarre",
+                    "quantity": 1,
+                    "unit": "piece",
+                    "category": "epicerie",
+                }
             }
         }
-    })
+    )
     run(manager.async_load())
     items = manager.get_items()
     assert items[0]["category"] == "epicerie"

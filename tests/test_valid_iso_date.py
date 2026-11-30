@@ -3,6 +3,7 @@
 No pytest-homeassistant-custom-component fixture needed: this targets a
 pure validator function with no hass dependency.
 """
+
 from __future__ import annotations
 
 import pytest
