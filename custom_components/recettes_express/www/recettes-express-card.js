@@ -810,7 +810,7 @@ return result;
         ${
         items.length > 0
           ? `<div class="stock-toolbar">
-        <input type="text" class="stock-filter-input" id="stock-filter-input" placeholder="Rechercher..." value="${this._stockFilter}" />
+        <input type="text" class="stock-filter-input" id="stock-filter-input" placeholder="Rechercher..." value="${this._escapeHtml(this._stockFilter)}" />
         <button class="sort-toggle-btn" id="sort-toggle-btn" title="Changer le tri">${this._stockSort === "name" ? "🔤 A-Z" : "📅 DLC"}</button>
         </div>`
           : ""
