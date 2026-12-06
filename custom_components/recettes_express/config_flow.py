@@ -29,10 +29,13 @@ async def _async_validate_api_key(hass: HomeAssistant, api_key: str) -> tuple[bo
     pour toute autre erreur (mauvais modele, API non activee, reseau...).
     """
     session = async_get_clientsession(hass)
-    url = f"{GEMINI_API_BASE}/{GEMINI_TEXT_MODEL}:generateContent?key={api_key}"
+    url = f"{GEMINI_API_BASE}/{GEMINI_TEXT_MODEL}:generateContent"
     payload = {"contents": [{"parts": [{"text": "ping"}]}]}
+    # Cle dans l'en-tete (comme gemini_client.py), pas dans l'URL : evite
+    # qu'elle apparaisse dans les logs ou les messages d'erreur reseau.
+    headers = {"x-goog-api-key": api_key}
 
-    async with session.post(url, json=payload) as resp:
+    async with session.post(url, json=payload, headers=headers) as resp:
         if resp.status == 200:
             return True, None
 
