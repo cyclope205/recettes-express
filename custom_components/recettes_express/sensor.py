@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_time_change
 
 from .const import DOMAIN, SIGNAL_STOCK_UPDATED
 from .storage import StockManager
@@ -83,6 +84,19 @@ class ExpiringSoonSensor(_PushUpdatedSensor):
             manufacturer="Recettes Express",
             model="Suivi de stock",
         )
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        # Le resultat depend de la date du jour : rafraichissement horaire en
+        # plus du signal de mise a jour du stock, pour ne pas rester fige d'un
+        # jour a l'autre tant que le stock ne change pas.
+        self.async_on_remove(
+            async_track_time_change(self.hass, self._handle_time_refresh, minute=0, second=5)
+        )
+
+    @callback
+    def _handle_time_refresh(self, _now) -> None:
+        self.async_write_ha_state()
 
     @property
     def native_value(self) -> int:
