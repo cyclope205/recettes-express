@@ -17,9 +17,10 @@ def _sensor():
 
 def test_expiring_sensor_registers_periodic_refresh_and_writes_state():
     sensor = _sensor()
-    with patch.object(S, "async_dispatcher_connect", return_value=MagicMock()), patch.object(
-        S, "async_track_time_change", return_value=MagicMock(), create=True
-    ) as track:
+    with (
+        patch.object(S, "async_dispatcher_connect", return_value=MagicMock()),
+        patch.object(S, "async_track_time_change", return_value=MagicMock(), create=True) as track,
+    ):
         asyncio.run(sensor.async_added_to_hass())
     assert track.call_count == 1
     callback = track.call_args.args[1]
@@ -29,8 +30,9 @@ def test_expiring_sensor_registers_periodic_refresh_and_writes_state():
 
 def test_expiring_sensor_still_listens_to_stock_signal():
     sensor = _sensor()
-    with patch.object(S, "async_dispatcher_connect", return_value=MagicMock()) as connect, patch.object(
-        S, "async_track_time_change", return_value=MagicMock(), create=True
+    with (
+        patch.object(S, "async_dispatcher_connect", return_value=MagicMock()) as connect,
+        patch.object(S, "async_track_time_change", return_value=MagicMock(), create=True),
     ):
         asyncio.run(sensor.async_added_to_hass())
     assert connect.call_count == 1
@@ -39,8 +41,9 @@ def test_expiring_sensor_still_listens_to_stock_signal():
 def test_count_sensor_does_not_get_a_timer():
     sensor = S.StockCountSensor(MagicMock(entry_id="e1"), MagicMock())
     sensor.hass = MagicMock()
-    with patch.object(S, "async_dispatcher_connect", return_value=MagicMock()), patch.object(
-        S, "async_track_time_change", return_value=MagicMock(), create=True
-    ) as track:
+    with (
+        patch.object(S, "async_dispatcher_connect", return_value=MagicMock()),
+        patch.object(S, "async_track_time_change", return_value=MagicMock(), create=True) as track,
+    ):
         asyncio.run(sensor.async_added_to_hass())
     assert track.call_count == 0

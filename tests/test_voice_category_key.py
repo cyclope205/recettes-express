@@ -10,9 +10,7 @@ from custom_components.recettes_express.gemini_client import (
 
 def test_voice_prompt_key_categorie_is_used():
     # "Yaourt" -> heuristique != surgeles ; la categorie fournie par l'IA gagne.
-    items = _normalize_detected_items(
-        [{"name": "Truc", "unit": "piece", "categorie": "surgeles"}]
-    )
+    items = _normalize_detected_items([{"name": "Truc", "unit": "piece", "categorie": "surgeles"}])
     assert items[0]["category"] == "surgeles"
 
 
