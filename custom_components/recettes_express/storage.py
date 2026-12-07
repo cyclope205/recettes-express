@@ -250,7 +250,7 @@ class StockManager:
             if (
                 not isinstance(available, (int, float))
                 or isinstance(available, bool)
-                or quantity > available
+                or quantity > available + 1e-9
             ):
                 return 0
 

@@ -44,7 +44,7 @@ Reponds UNIQUEMENT avec un JSON valide (pas de texte autour, pas de markdown), a
     {{"name": "nom de l'aliment", "quantity": 1, "unit": "piece",
      "expiration_date": "YYYY-MM-DD ou null",
      "expiration_source": "printed ou estimated (null si expiration_date est null)",
-     "category": "une valeur parmi fruits_legumes, viandes_poissons, produits_laitiers, boissons, epicerie, autres"}}
+     "category": "une valeur parmi fruits_legumes, viandes_poissons, produits_laitiers, surgeles, pain_boulangerie, condiments_epices, boissons, epicerie, autres"}}
   ]
 }}
 Les unites valides sont: g, kg, cl, l, piece, boite, paquet. Si tu ne peux pas estimer
@@ -215,6 +215,10 @@ def _normalize_detected_items(raw: Any) -> list[dict[str, Any]]:
         if expiration_source not in ("printed", "estimated"):
             expiration_source = "estimated" if expiration_date else None
         category = entry.get("category")
+        if not isinstance(category, str) or not is_valid_category(category):
+            # Le prompt vocal demande la cle "categorie" (francais) : on
+            # l'accepte aussi avant de retomber sur l'heuristique par mot-cle.
+            category = entry.get("categorie")
         if not isinstance(category, str) or not is_valid_category(category):
             category = guess_category(name)
         items.append(
