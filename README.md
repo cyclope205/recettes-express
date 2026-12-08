@@ -111,8 +111,6 @@ Comme pour la photo, l'IA (Gemini) analyse l'enregistrement et propose les alime
 
 ### Via HACS (recommandé)
 
-## Installation
-
 1. Ouvrir Recettes Express dans HACS et l'installer :
 
    [![Ouvrir dans HACS](https://raw.githubusercontent.com/cyclope205/recettes-express/main/docs/badges/badge-hacs-fr.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyclope205&repository=recettes-express&category=integration)
